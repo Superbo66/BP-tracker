@@ -1,0 +1,21 @@
+name: iOS validation
+on:
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios-validation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test pure analytics
+        working-directory: ios
+        run: |
+          swiftc HealthAnalytics/Analytics.swift HealthAnalytics/Legacy.swift Tests/main.swift -o /tmp/health-analytics-tests
+          /tmp/health-analytics-tests
+      - name: Compile iOS target without signing
+        working-directory: ios
+        run: xcodebuild -project HealthAnalytics.xcodeproj -target HealthAnalytics -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
